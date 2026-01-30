@@ -1,0 +1,88 @@
+name: Build Windows Portable
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:  # 允许手动触发
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Setup Flutter
+      uses: subosito/flutter-action@v2
+      with:
+        flutter-version: '3.24.0'
+        channel: 'stable'
+        
+    - name: Enable Windows desktop
+      run: flutter config --enable-windows-desktop
+      
+    - name: Get dependencies
+      run: flutter pub get
+      
+    - name: Build Windows Release
+      run: flutter build windows --release
+      
+    - name: Create portable package
+      run: |
+        # 创建便携版目录
+        $portableDir = "programmer_toolbox_windows_portable"
+        New-Item -ItemType Directory -Force -Path $portableDir
+        
+        # 复制构建文件
+        Copy-Item -Path "build/windows/x64/runner/Release/*" -Destination $portableDir -Recurse -Force
+        
+        # 创建启动脚本
+        @"
+        @echo off
+        chcp 65001 > nul
+        echo 正在启动程序员百宝箱...
+        start "" "programmer_toolbox.exe"
+        "@ | Out-File -FilePath "$portableDir/启动程序员百宝箱.bat" -Encoding ASCII
+        
+        # 创建README文件
+        @"
+        程序员百宝箱 - Windows便携版
+        ================================
+        
+        使用说明：
+        1. 双击 "programmer_toolbox.exe" 或 "启动程序员百宝箱.bat" 启动程序
+        2. 首次运行可能需要几秒钟加载时间
+        3. 如果遇到问题，请确保Windows系统已安装Visual C++ Redistributable
+        
+        功能介绍：
+        - JSON格式化：支持JSON文本的格式化、压缩和验证
+        - ADB设备管理：管理Android设备，支持APK安装
+        
+        系统要求：
+        - Windows 10 或更高版本
+        - x64架构
+        
+        版本：1.0.0
+        构建时间：$(Get-Date)
+        "@ | Out-File -FilePath "$portableDir/README.txt" -Encoding UTF8
+        
+    - name: Create ZIP archive
+      run: |
+        $zipName = "programmer_toolbox_windows_portable_v1.0.0.zip"
+        Compress-Archive -Path "programmer_toolbox_windows_portable" -DestinationPath $zipName -Force
+        
+    - name: Upload artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: programmer-toolbox-windows-portable
+        path: programmer_toolbox_windows_portable_v1.0.0.zip
+        retention-days: 30
+        
+    - name: Get file size
+      run: |
+        $fileSize = (Get-Item "programmer_toolbox_windows_portable_v1.0.0.zip").Length
+        $fileSizeMB = [math]::Round($fileSize / 1MB, 2)
+        Write-Host "ZIP文件大小: $fileSizeMB MB"
