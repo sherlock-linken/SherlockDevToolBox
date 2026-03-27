@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:file_picker/file_picker.dart';
-import '../../controllers/adb_manager_controller.dart';
+import '../../viewmodels/adb_manager_view_model.dart';
 
 /// ADB路径配置组件
-class AdbPathConfigWidget extends GetView<AdbManagerController> {
+class AdbPathConfigWidget extends GetView<AdbManagerViewModel> {
   const AdbPathConfigWidget({super.key});
 
   @override
@@ -20,11 +19,7 @@ class AdbPathConfigWidget extends GetView<AdbManagerController> {
             // 标题
             Row(
               children: [
-                Icon(
-                  Icons.settings,
-                  color: Colors.blue.shade600,
-                  size: 20,
-                ),
+                Icon(Icons.settings, color: Colors.blue.shade600, size: 20),
                 const SizedBox(width: 8),
                 Text(
                   'ADB路径配置',
@@ -36,134 +31,142 @@ class AdbPathConfigWidget extends GetView<AdbManagerController> {
                 ),
               ],
             ),
-            
+
             const SizedBox(height: 16),
-            
+
             // ADB路径输入区域
             Row(
               children: [
                 // 路径输入框
                 Expanded(
-                  child: Obx(() => TextField(
-                    controller: TextEditingController(text: controller.adbPath.value),
-                    decoration: InputDecoration(
-                      labelText: 'ADB可执行文件路径',
-                      hintText: '请输入或选择ADB可执行文件路径',
-                      border: const OutlineInputBorder(),
-                      prefixIcon: Icon(
-                        controller.isAdbPathValid.value 
-                          ? Icons.check_circle 
-                          : Icons.error,
-                        color: controller.isAdbPathValid.value 
-                          ? Colors.green 
-                          : Colors.red,
+                  child: Obx(
+                    () => TextField(
+                      controller: TextEditingController(
+                        text: controller.adbPath.value,
                       ),
-                      suffixIcon: controller.adbPath.value.isNotEmpty
-                        ? IconButton(
-                            icon: const Icon(Icons.clear),
-                            onPressed: () {
-                              controller.setCustomAdbPath('');
-                            },
-                          )
-                        : null,
+                      decoration: InputDecoration(
+                        labelText: 'ADB可执行文件路径',
+                        hintText: '请输入或选择ADB可执行文件路径',
+                        border: const OutlineInputBorder(),
+                        prefixIcon: Icon(
+                          controller.isAdbPathValid.value
+                              ? Icons.check_circle
+                              : Icons.error,
+                          color: controller.isAdbPathValid.value
+                              ? Colors.green
+                              : Colors.red,
+                        ),
+                        suffixIcon: controller.adbPath.value.isNotEmpty
+                            ? IconButton(
+                                icon: const Icon(Icons.clear),
+                                onPressed: () {
+                                  controller.setCustomAdbPath('');
+                                },
+                              )
+                            : null,
+                      ),
+                      onChanged: (value) {
+                        // 实时验证路径
+                        if (value.trim().isNotEmpty) {
+                          controller.setCustomAdbPath(value);
+                        }
+                      },
+                      onSubmitted: (value) {
+                        if (value.trim().isNotEmpty) {
+                          controller.setCustomAdbPath(value);
+                        }
+                      },
                     ),
-                    onChanged: (value) {
-                      // 实时验证路径
-                      if (value.trim().isNotEmpty) {
-                        controller.setCustomAdbPath(value);
-                      }
-                    },
-                    onSubmitted: (value) {
-                      if (value.trim().isNotEmpty) {
-                        controller.setCustomAdbPath(value);
-                      }
-                    },
-                  )),
+                  ),
                 ),
-                
+
                 const SizedBox(width: 8),
-                
+
                 // 浏览文件按钮
-                Obx(() => ElevatedButton.icon(
-                  onPressed: controller.isLoading.value ? null : _selectAdbFile,
-                  icon: const Icon(Icons.folder_open, size: 18),
-                  label: const Text('浏览'),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.blue.shade600,
-                    foregroundColor: Colors.white,
+                Obx(
+                  () => ElevatedButton.icon(
+                    onPressed: controller.isLoading.value
+                        ? null
+                        : _selectAdbFile,
+                    icon: const Icon(Icons.folder_open, size: 18),
+                    label: const Text('浏览'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.blue.shade600,
+                      foregroundColor: Colors.white,
+                    ),
                   ),
-                )),
-                
+                ),
+
                 const SizedBox(width: 8),
-                
+
                 // 自动检测按钮
-                Obx(() => ElevatedButton.icon(
-                  onPressed: controller.isLoading.value ? null : controller.detectAdbPath,
-                  icon: controller.isLoading.value 
-                    ? const SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const Icon(Icons.search, size: 18),
-                  label: const Text('自动检测'),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.green.shade600,
-                    foregroundColor: Colors.white,
+                Obx(
+                  () => ElevatedButton.icon(
+                    onPressed: controller.isLoading.value
+                        ? null
+                        : controller.detectAdbPath,
+                    icon: controller.isLoading.value
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.search, size: 18),
+                    label: const Text('自动检测'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.green.shade600,
+                      foregroundColor: Colors.white,
+                    ),
                   ),
-                )),
+                ),
               ],
             ),
-            
+
             const SizedBox(height: 12),
-            
+
             // 状态显示区域
-            Obx(() => Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: _getStatusBackgroundColor(),
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(
-                  color: _getStatusBorderColor(),
-                  width: 1,
+            Obx(
+              () => Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: _getStatusBackgroundColor(),
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: _getStatusBorderColor(), width: 1),
                 ),
-              ),
-              child: Row(
-                children: [
-                  Icon(
-                    _getStatusIcon(),
-                    color: _getStatusIconColor(),
-                    size: 16,
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      controller.currentStatusText,
-                      style: TextStyle(
-                        color: _getStatusTextColor(),
-                        fontSize: 14,
+                child: Row(
+                  children: [
+                    Icon(
+                      _getStatusIcon(),
+                      color: _getStatusIconColor(),
+                      size: 16,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        controller.currentStatusText,
+                        style: TextStyle(
+                          color: _getStatusTextColor(),
+                          fontSize: 14,
+                        ),
                       ),
                     ),
-                  ),
-                  if (controller.isLoading.value)
-                    const SizedBox(
-                      width: 16,
-                      height: 16,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    ),
-                ],
+                    if (controller.isLoading.value)
+                      const SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      ),
+                  ],
+                ),
               ),
-            )),
-            
+            ),
+
             // 帮助文本
             const SizedBox(height: 8),
             Text(
               '提示：ADB通常位于Android SDK的platform-tools目录中',
-              style: TextStyle(
-                fontSize: 12,
-                color: Colors.grey.shade600,
-              ),
+              style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
             ),
           ],
         ),

@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import '../controllers/adb_manager_controller.dart';
+import '../viewmodels/adb_manager_view_model.dart';
 import 'widgets/adb_path_config_widget.dart';
 import 'widgets/device_list_widget.dart';
 import 'widgets/apk_install_widget.dart';
 
 /// ADB管理主页面
-class AdbManagerPage extends GetView<AdbManagerController> {
+class AdbManagerPage extends GetView<AdbManagerViewModel> {
   const AdbManagerPage({super.key});
 
   @override
@@ -29,29 +29,23 @@ class AdbManagerPage extends GetView<AdbManagerController> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // ADB路径配置区域
+              // 顶部配置区：设置或自动检测 ADB 可执行文件路径。
               AdbPathConfigWidget(),
-              
+
               SizedBox(height: 16),
-              
-              // 设备管理和APK安装区域
+
+              // 主工作区：左侧管理设备，右侧处理 APK 安装。
               Expanded(
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // 设备列表区域
-                    Expanded(
-                      flex: 1,
-                      child: DeviceListWidget(),
-                    ),
-                    
+                    // 设备区域：刷新设备、查看状态并选择目标设备。
+                    Expanded(flex: 1, child: DeviceListWidget()),
+
                     SizedBox(width: 16),
-                    
-                    // APK安装区域
-                    Expanded(
-                      flex: 1,
-                      child: ApkInstallWidget(),
-                    ),
+
+                    // 安装区域：选择 APK 文件并执行安装或清理操作。
+                    Expanded(flex: 1, child: ApkInstallWidget()),
                   ],
                 ),
               ),

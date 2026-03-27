@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import '../../../../core/models/android_device.dart';
-import '../../controllers/adb_manager_controller.dart';
+import '../../viewmodels/adb_manager_view_model.dart';
 
 /// 设备列表组件
-class DeviceListWidget extends GetView<AdbManagerController> {
+class DeviceListWidget extends GetView<AdbManagerViewModel> {
   const DeviceListWidget({super.key});
 
   @override
@@ -35,29 +35,34 @@ class DeviceListWidget extends GetView<AdbManagerController> {
                   ),
                 ),
                 const Spacer(),
-                Obx(() => ElevatedButton.icon(
-                  onPressed: controller.canPerformOperations 
-                    ? controller.refreshDevices 
-                    : null,
-                  icon: controller.isLoading.value 
-                    ? const SizedBox(
-                        width: 16,
-                        height: 16,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const Icon(Icons.refresh, size: 16),
-                  label: const Text('刷新'),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.green.shade600,
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                Obx(
+                  () => ElevatedButton.icon(
+                    onPressed: controller.canPerformOperations
+                        ? controller.refreshDevices
+                        : null,
+                    icon: controller.isLoading.value
+                        ? const SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.refresh, size: 16),
+                    label: const Text('刷新'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.green.shade600,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
+                    ),
                   ),
-                )),
+                ),
               ],
             ),
-            
+
             const SizedBox(height: 16),
-            
+
             // 设备列表
             Expanded(
               child: Obx(() {
@@ -68,7 +73,7 @@ class DeviceListWidget extends GetView<AdbManagerController> {
                     subtitle: '需要有效的ADB路径才能获取设备列表',
                   );
                 }
-                
+
                 if (controller.isLoading.value && controller.devices.isEmpty) {
                   return const Center(
                     child: Column(
@@ -81,7 +86,7 @@ class DeviceListWidget extends GetView<AdbManagerController> {
                     ),
                   );
                 }
-                
+
                 if (controller.devices.isEmpty) {
                   return _buildEmptyState(
                     icon: Icons.phone_android_outlined,
@@ -90,7 +95,7 @@ class DeviceListWidget extends GetView<AdbManagerController> {
                     showRefreshButton: true,
                   );
                 }
-                
+
                 return ListView.builder(
                   itemCount: controller.devices.length,
                   itemBuilder: (context, index) {
@@ -100,7 +105,7 @@ class DeviceListWidget extends GetView<AdbManagerController> {
                 );
               }),
             ),
-            
+
             // 选中设备信息
             Obx(() {
               final selectedDevice = controller.selectedDevice.value;
@@ -130,16 +135,13 @@ class DeviceListWidget extends GetView<AdbManagerController> {
                   ),
                 );
               }
-              
+
               return Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
                   color: Colors.blue.shade50,
                   borderRadius: BorderRadius.circular(8),
-                  border: Border.all(
-                    color: Colors.blue.shade200,
-                    width: 1,
-                  ),
+                  border: Border.all(color: Colors.blue.shade200, width: 1),
                 ),
                 child: Row(
                   children: [
@@ -189,7 +191,7 @@ class DeviceListWidget extends GetView<AdbManagerController> {
   Widget _buildDeviceItem(AndroidDevice device) {
     return Obx(() {
       final isSelected = controller.selectedDevice.value?.id == device.id;
-      
+
       return Container(
         margin: const EdgeInsets.only(bottom: 8),
         child: Material(
@@ -203,9 +205,9 @@ class DeviceListWidget extends GetView<AdbManagerController> {
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(8),
                 border: Border.all(
-                  color: isSelected 
-                    ? Colors.blue.shade300 
-                    : Colors.grey.shade300,
+                  color: isSelected
+                      ? Colors.blue.shade300
+                      : Colors.grey.shade300,
                   width: isSelected ? 2 : 1,
                 ),
               ),
@@ -215,7 +217,9 @@ class DeviceListWidget extends GetView<AdbManagerController> {
                   Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: _getDeviceStatusColor(device).withOpacity(0.1),
+                      color: _getDeviceStatusColor(
+                        device,
+                      ).withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(6),
                     ),
                     child: Icon(
@@ -224,9 +228,9 @@ class DeviceListWidget extends GetView<AdbManagerController> {
                       size: 20,
                     ),
                   ),
-                  
+
                   const SizedBox(width: 12),
-                  
+
                   // 设备信息
                   Expanded(
                     child: Column(
@@ -241,9 +245,9 @@ class DeviceListWidget extends GetView<AdbManagerController> {
                             color: Colors.grey.shade800,
                           ),
                         ),
-                        
+
                         const SizedBox(height: 2),
-                        
+
                         // 设备ID
                         Text(
                           'ID: ${device.id}',
@@ -255,12 +259,17 @@ class DeviceListWidget extends GetView<AdbManagerController> {
                       ],
                     ),
                   ),
-                  
+
                   // 状态标签
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
-                      color: _getDeviceStatusColor(device).withOpacity(0.1),
+                      color: _getDeviceStatusColor(
+                        device,
+                      ).withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
@@ -272,7 +281,7 @@ class DeviceListWidget extends GetView<AdbManagerController> {
                       ),
                     ),
                   ),
-                  
+
                   // 选中指示器
                   if (isSelected) ...[
                     const SizedBox(width: 8),
@@ -282,7 +291,7 @@ class DeviceListWidget extends GetView<AdbManagerController> {
                       size: 20,
                     ),
                   ],
-                  
+
                   // 复制ID按钮
                   const SizedBox(width: 8),
                   IconButton(
@@ -318,45 +327,38 @@ class DeviceListWidget extends GetView<AdbManagerController> {
       mainAxisAlignment: MainAxisAlignment.center,
       mainAxisSize: MainAxisSize.min,
       children: [
-            Icon(
-              icon,
-              size: 64,
-              color: Colors.grey.shade400,
+        Icon(icon, size: 64, color: Colors.grey.shade400),
+        const SizedBox(height: 16),
+        Text(
+          title,
+          style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w500,
+            color: Colors.grey.shade700,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          subtitle,
+          textAlign: TextAlign.center,
+          style: TextStyle(fontSize: 14, color: Colors.grey.shade600),
+        ),
+        if (showRefreshButton) ...[
+          const SizedBox(height: 16),
+          ElevatedButton.icon(
+            onPressed: controller.canPerformOperations
+                ? controller.refreshDevices
+                : null,
+            icon: const Icon(Icons.refresh),
+            label: const Text('重新获取'),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.green.shade600,
+              foregroundColor: Colors.white,
             ),
-            const SizedBox(height: 16),
-            Text(
-              title,
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w500,
-                color: Colors.grey.shade700,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              subtitle,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 14,
-                color: Colors.grey.shade600,
-              ),
-            ),
-            if (showRefreshButton) ...[
-              const SizedBox(height: 16),
-              ElevatedButton.icon(
-                onPressed: controller.canPerformOperations 
-                  ? controller.refreshDevices 
-                  : null,
-                icon: const Icon(Icons.refresh),
-                label: const Text('重新获取'),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.green.shade600,
-                  foregroundColor: Colors.white,
-                ),
-              ),
-            ],
+          ),
         ],
-      );
+      ],
+    );
   }
 
   /// 获取设备状态颜色

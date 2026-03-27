@@ -9,10 +9,10 @@ import 'comprehensive_user_scenario_property_test.dart' as user_scenario;
 import 'module_integration_correctness_test.dart' as module_integration;
 
 /// 集成测试套件
-/// 
+///
 /// 这个文件组合了所有的集成测试，提供了一个统一的入口点来运行
 /// 完整的端到端集成测试套件。
-/// 
+///
 /// 测试覆盖范围：
 /// 1. 端到端用户工作流程测试
 /// 2. 综合属性集成测试
@@ -20,7 +20,7 @@ import 'module_integration_correctness_test.dart' as module_integration;
 /// 4. 错误处理集成测试
 /// 5. 综合用户场景属性测试
 /// 6. 模块集成正确性测试
-/// 
+///
 /// 运行方式：
 /// ```bash
 /// flutter test test/integration/integration_test_suite.dart
